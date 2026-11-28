@@ -1,8 +1,18 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
+
+// Signing details stay out of the repo: point SEERR_KEYSTORE_PROPERTIES at a properties file
+// (storeFile, storePassword, keyAlias, keyPassword), or put keystore.properties in the project
+// root (git-ignored). Without either, the release build is simply left unsigned.
+val signingProperties: Properties? = (System.getenv("SEERR_KEYSTORE_PROPERTIES")?.let(::File)
+    ?: rootProject.file("keystore.properties"))
+    .takeIf { it.isFile }
+    ?.let { file -> Properties().apply { file.inputStream().use(::load) } }
 
 android {
     namespace = "com.nesoi.seerr.android"
@@ -13,11 +23,23 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = 1
-        versionName = "0.1"
+        versionName = "1.0"
+    }
+
+    signingConfigs {
+        signingProperties?.let { props ->
+            create("release") {
+                storeFile = file(props.getProperty("storeFile"))
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

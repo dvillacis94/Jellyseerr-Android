@@ -47,6 +47,10 @@ class SessionCookieJar(
         if (cookie.expiresAt > now()) cookies += cookie
     }
 
+    /** The session cookie as a `Cookie` header value for [serverUrl], for a service that checks the session with Seerr. */
+    @Synchronized
+    fun sessionHeader(serverUrl: HttpUrl): String? = sessionCookie(serverUrl)?.let { "${it.name}=${it.value}" }
+
     /** Forgets every cookie, the session and the backup. */
     @Synchronized
     fun clear() {

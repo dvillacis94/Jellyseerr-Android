@@ -14,6 +14,9 @@ import com.nesoi.seerr.android.core.net.ApiClient
 import com.nesoi.seerr.android.media.PreferenceStorage
 import com.nesoi.seerr.android.media.MemoryPreferences
 import com.nesoi.seerr.android.media.SignedInModel
+import com.nesoi.seerr.android.push.PushDestination
+import com.nesoi.seerr.android.push.PushModel
+import kotlinx.coroutines.CoroutineScope
 import com.nesoi.seerr.android.ui.theme.Appearance
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,8 +39,11 @@ class AppViewModel(
     private val plexFactory: (String?) -> PlexAuthService,
     private val api: ApiClient,
     private val preferences: PreferenceStorage = MemoryPreferences(),
+    private val pushFactory: (CoroutineScope, HttpUrl, Int) -> PushModel? = { _, _, _ -> null },
+    /** Where a tapped push notification wants the app to go, until the app has opened it. */
+    val pushDestination: MutableStateFlow<PushDestination?> = MutableStateFlow(null),
 ) : ViewModel() {
-    constructor(container: AppContainer) : this(container.authService, container::plexAuthService, container.api, container.filterStorage)
+    constructor(container: AppContainer) : this(container.authService, container::plexAuthService, container.api, container.filterStorage, container::pushModel, container.pushDestination)
 
     private val _state = MutableStateFlow<AppState>(AppState.Loading)
     val state: StateFlow<AppState> = _state.asStateFlow()
@@ -103,15 +109,20 @@ class AppViewModel(
     }
 
     fun signOut() {
-        val server = (state.value as? AppState.SignedIn)?.serverUrl ?: return
+        val signedIn = state.value as? AppState.SignedIn ?: return
+        val server = signedIn.serverUrl
         viewModelScope.launch {
+            // While the session still works, so the relay stops pushing to this phone.
+            signedIn.model.push?.signingOut()
             auth.signOut()
             reopenLogin(server)
         }
     }
 
     fun changeServer() {
+        val signedIn = state.value as? AppState.SignedIn
         viewModelScope.launch {
+            signedIn?.model?.push?.signingOut()
             auth.forgetServer()
             showServerSetup()
         }
@@ -135,5 +146,10 @@ class AppViewModel(
         _state.value = AppState.Login(model)
     }
 
-    private fun signedIn(user: User, server: HttpUrl) = AppState.SignedIn(user, server, SignedInModel(viewModelScope, api, user, preferences, "$server.${user.id}"))
+    private fun signedIn(user: User, server: HttpUrl): AppState.SignedIn {
+        val push = pushFactory(viewModelScope, server, user.id)
+        // Looks for the relay and registers this phone, as on every launch and sign-in.
+        push?.let { viewModelScope.launch { it.start() } }
+        return AppState.SignedIn(user, server, SignedInModel(viewModelScope, api, user, preferences, "$server.${user.id}", push))
+    }
 }

@@ -52,6 +52,14 @@ class NotificationSettingsModel(
             enabledTypes = settings.enabledTypes(channel),
         )
 
+    /** The events push can send. Seerr never sends watchlist auto-requests to its webhook. */
+    fun pushKinds(): List<NotificationKind> = NotificationKind.availableTo(
+        user = user,
+        syncsWatchlist = false,
+        movie4kEnabled = serverSettings()?.movie4kEnabled ?: false,
+        series4kEnabled = serverSettings()?.series4kEnabled ?: false,
+    )
+
     /** How many of a channel's events are on: nothing, all, or a count out of those the user can pick. */
     fun summary(settings: UserNotificationSettings, channel: NotificationChannel): Summary {
         val kinds = kinds(settings, channel)

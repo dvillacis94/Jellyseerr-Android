@@ -12,6 +12,7 @@ import com.nesoi.seerr.android.users.UserEditModel
 import com.nesoi.seerr.android.users.UsersModel
 import com.nesoi.seerr.android.issues.ReportIssueModel
 import com.nesoi.seerr.android.notifications.NotificationSettingsModel
+import com.nesoi.seerr.android.push.PushModel
 import com.nesoi.seerr.android.requests.RequestsModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +30,8 @@ class SignedInModel(
     filterStorage: PreferenceStorage = MemoryPreferences(),
     /** Tells one server and user's saved filters from another's. */
     storageScope: String = "local",
+    /** Push notifications, or null when this build has no Firebase project. */
+    val push: PushModel? = null,
 ) {
     /** Whether the user can add to and remove from the watchlist. */
     val canEditWatchlist: Boolean get() = user.canEditWatchlist

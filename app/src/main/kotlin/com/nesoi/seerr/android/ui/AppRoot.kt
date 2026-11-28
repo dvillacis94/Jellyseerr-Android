@@ -27,6 +27,7 @@ import com.nesoi.seerr.android.ui.shell.MainScaffold
 @Composable
 fun AppRoot(viewModel: AppViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val pushDestination by viewModel.pushDestination.collectAsStateWithLifecycle()
     when (val current = state) {
         AppState.Loading -> CenteredColumn { CircularProgressIndicator() }
         is AppState.ServerSetup -> ServerSetupScreen(current.model)
@@ -51,6 +52,8 @@ fun AppRoot(viewModel: AppViewModel) {
                 onAppearance = viewModel::setAppearance,
                 onSignOut = viewModel::signOut,
                 onChangeServer = viewModel::changeServer,
+                pushDestination = pushDestination,
+                onPushOpened = { viewModel.pushDestination.value = null },
             )
         }
     }

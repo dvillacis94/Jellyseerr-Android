@@ -10,6 +10,13 @@ import com.nesoi.seerr.android.core.net.ApiClient
 import com.nesoi.seerr.android.core.net.KeystoreSecureStore
 import com.nesoi.seerr.android.core.net.SessionCookieJar
 import com.nesoi.seerr.android.media.DataStorePreferences
+import com.nesoi.seerr.android.push.FirebasePushPlatform
+import com.nesoi.seerr.android.push.PushDestination
+import com.nesoi.seerr.android.push.PushModel
+import com.nesoi.seerr.android.push.RelayClient
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import okhttp3.HttpUrl
 import okhttp3.CookieJar
 import okhttp3.OkHttpClient
 import java.util.UUID
@@ -29,6 +36,24 @@ class AppContainer(private val context: Context) {
     val filterStorage = DataStorePreferences(context)
 
     val authService = AuthService(api, cookies, DataStoreServerPreferences(context))
+
+    private val pushPlatform = FirebasePushPlatform(context)
+
+    /** The signed-in user's push settings, so Firebase's callbacks can reach them. */
+    @Volatile
+    var activePush: PushModel? = null
+        private set
+
+    /** Where a tapped notification wants the app to go, until the screen has opened it. */
+    val pushDestination = MutableStateFlow<PushDestination?>(null)
+
+    /** Push for a signed-in user, or null when this build has no Firebase project. */
+    fun pushModel(scope: CoroutineScope, server: HttpUrl, userId: Int): PushModel? {
+        if (!pushPlatform.isAvailable) return null
+        // The relay gets the Seerr session cookie for the server, the way the web app sends it.
+        return PushModel(scope, pushPlatform, filterStorage, server, userId, { relay -> RelayClient(relay, { cookies.sessionHeader(server) }, http) })
+            .also { activePush = it }
+    }
 
     /** Talks to plex.tv, so it never carries Seerr's cookies. */
     fun plexAuthService(clientIdentifier: String?): PlexAuthService {

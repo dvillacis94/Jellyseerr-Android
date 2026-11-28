@@ -503,4 +503,24 @@
     <string name="perm_manage_blocklist_desc">Manage blocklisted media.</string>
     <string name="perm_view_blocklist">View Blocklist</string>
     <string name="perm_view_blocklist_desc">View blocklisted media.</string>
+
+    <string name="push_channel_name">Seerr updates</string>
+    <string name="push_channel_description">Requests approved or available, and issue updates.</string>
+    <string name="push_title">Push Notifications</string>
+    <string name="push_toggle">Push Notifications</string>
+    <string name="push_looking">Looking for your server\'s push relay…</string>
+    <string name="push_footer">Seerr can\'t push to apps by itself, so your server runs a push relay that sends notifications to this phone.</string>
+    <string name="push_connecting">Connecting…</string>
+    <string name="push_on_status">This phone gets notifications</string>
+    <string name="push_permission_denied">Notifications are turned off for Seerr.</string>
+    <string name="push_open_settings">Open Settings</string>
+    <string name="push_summary_on">On</string>
+    <string name="push_summary_off">Off</string>
+    <string name="push_summary_failed">Not working</string>
+    <string name="push_relay_header">Relay</string>
+    <string name="push_relay_field">Relay address</string>
+    <string name="push_relay_apply">Switch</string>
+    <string name="push_relay_footer_found">Leave empty to use your server\'s relay at %1$s, which everyone else uses too. Only admins see this.</string>
+    <string name="push_relay_footer_none">Everyone else finds the relay at your Seerr address followed by /push. Until that\'s set up, enter the relay\'s address here. Only admins see this.</string>
+    <string name="push_notify_about">Notify me about</string>
 </resources>

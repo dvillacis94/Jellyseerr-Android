@@ -6,6 +6,10 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// Push needs the Firebase project's google-services.json in app/ (git-ignored). Without it the app
+// still builds, and push is simply left out.
+if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
+
 // Signing details stay out of the repo: point SEERR_KEYSTORE_PROPERTIES at a properties file
 // (storeFile, storePassword, keyAlias, keyPassword), or put keystore.properties in the project
 // root (git-ignored). Without either, the release build is simply left unsigned.
@@ -76,6 +80,9 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
+
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)

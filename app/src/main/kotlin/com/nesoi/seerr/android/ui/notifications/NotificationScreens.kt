@@ -51,13 +51,21 @@ import com.nesoi.seerr.android.notifications.NotificationSettingsModel.Summary
 import com.nesoi.seerr.android.notifications.Problem
 import com.nesoi.seerr.android.notifications.SaveResult
 import com.nesoi.seerr.android.notifications.UserNotificationSettings
+import com.nesoi.seerr.android.push.PushModel
+import com.nesoi.seerr.android.push.PushStatus
 import com.nesoi.seerr.android.ui.media.ErrorMessage
 import kotlinx.coroutines.launch
 
 /** Profile › Notifications: the channels the server offers, each with a page of its own. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NotificationSettingsScreen(model: NotificationSettingsModel, onBack: () -> Unit, onOpen: (NotificationChannel) -> Unit) {
+fun NotificationSettingsScreen(
+    model: NotificationSettingsModel,
+    push: PushModel?,
+    onBack: () -> Unit,
+    onOpen: (NotificationChannel) -> Unit,
+    onOpenPush: () -> Unit,
+) {
     val settings by model.settings.collectAsStateWithLifecycle()
     val error by model.loadError.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -67,6 +75,26 @@ fun NotificationSettingsScreen(model: NotificationSettingsModel, onBack: () -> U
             val loaded = settings
             when {
                 loaded != null -> Column(Modifier.verticalScroll(rememberScrollState())) {
+                    if (push != null) {
+                        val pushState by push.state.collectAsStateWithLifecycle()
+                        Row(Modifier.fillMaxWidth().clickable(onClick = onOpenPush).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.push_title), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                stringResource(
+                                    when {
+                                        !pushState.isEnabled -> R.string.push_summary_off
+                                        pushState.status == PushStatus.On -> R.string.push_summary_on
+                                        pushState.status == PushStatus.Connecting -> R.string.push_connecting
+                                        else -> R.string.push_summary_failed
+                                    },
+                                ),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        HorizontalDivider()
+                    }
                     Text(stringResource(R.string.notifications_services), Modifier.padding(16.dp, 16.dp, 16.dp, 4.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     model.channels(loaded).forEach { channel ->
                         Row(Modifier.fillMaxWidth().clickable { onOpen(channel) }.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {

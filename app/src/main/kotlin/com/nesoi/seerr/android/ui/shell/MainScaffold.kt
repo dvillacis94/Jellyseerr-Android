@@ -21,6 +21,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -33,9 +34,12 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.navArgument
 import androidx.navigation.compose.composable
+import com.nesoi.seerr.android.push.PushDestination
+import com.nesoi.seerr.android.ui.notifications.PushSettingsScreen
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.nesoi.seerr.android.R
+import com.nesoi.seerr.android.core.Permission
 import com.nesoi.seerr.android.core.User
 import com.nesoi.seerr.android.media.MediaItem
 import com.nesoi.seerr.android.media.MediaList
@@ -76,10 +80,11 @@ private const val COLLECTION_ROUTE = "collection"
 private const val NOTIFICATIONS_ROUTE = "notifications"
 private const val ISSUES_ROUTE = "issues"
 private const val USERS_ROUTE = "users"
+private const val PUSH_ROUTE = "push"
 private const val SECTION_ROUTE = "section"
 
 /** Pages pushed over a tab. They cover the tab bar, as on iOS. */
-private val pushedRoutes = listOf(LIST_ROUTE, MOVIE_ROUTE, TV_ROUTE, COLLECTION_ROUTE, NOTIFICATIONS_ROUTE, ISSUES_ROUTE, USERS_ROUTE, SECTION_ROUTE)
+private val pushedRoutes = listOf(LIST_ROUTE, MOVIE_ROUTE, TV_ROUTE, COLLECTION_ROUTE, NOTIFICATIONS_ROUTE, ISSUES_ROUTE, USERS_ROUTE, PUSH_ROUTE, SECTION_ROUTE)
 
 @Composable
 fun MainScaffold(
@@ -90,10 +95,24 @@ fun MainScaffold(
     onAppearance: (Appearance) -> Unit,
     onSignOut: () -> Unit,
     onChangeServer: () -> Unit,
+    /** A tapped push notification, until it has been opened. */
+    pushDestination: PushDestination? = null,
+    onPushOpened: () -> Unit = {},
 ) {
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
     val destination = backStack?.destination
+
+    LaunchedEffect(pushDestination) {
+        val route = when (pushDestination) {
+            is PushDestination.Movie -> "$MOVIE_ROUTE/${pushDestination.id}"
+            is PushDestination.Series -> "$TV_ROUTE/${pushDestination.id}"
+            is PushDestination.Issue -> "$ISSUES_ROUTE/${pushDestination.id}"
+            null -> return@LaunchedEffect
+        }
+        navController.navigate(route)
+        onPushOpened()
+    }
 
     val open: (MediaItem) -> Unit = { item -> item.detailRoute?.let { navController.navigate(it) } }
     val back: () -> Unit = { navController.popBackStack() }
@@ -157,7 +176,10 @@ fun MainScaffold(
                 )
             }
             narrowComposable(NOTIFICATIONS_ROUTE) {
-                NotificationSettingsScreen(model.notifications, onBack = back, onOpen = { navController.navigate("$NOTIFICATIONS_ROUTE/${it.key}") })
+                NotificationSettingsScreen(model.notifications, model.push, onBack = back, onOpen = { navController.navigate("$NOTIFICATIONS_ROUTE/${it.key}") }, onOpenPush = { navController.navigate(PUSH_ROUTE) })
+            }
+            narrowComposable(PUSH_ROUTE) {
+                model.push?.let { PushSettingsScreen(it, model.notifications, canChooseRelay = user.has(Permission.MANAGE_SETTINGS), onBack = back) }
             }
             narrowComposable("$NOTIFICATIONS_ROUTE/{channel}") { entry ->
                 NotificationChannel.from(entry.arguments?.getString("channel"))?.let { NotificationChannelScreen(model.notifications, it, onBack = back) }

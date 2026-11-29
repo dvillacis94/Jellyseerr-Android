@@ -123,6 +123,14 @@ class BrowseModel(
         remember()
     }
 
+    /** Moves a saved filter to another place in the list, as when dragged. Out-of-range places do nothing. */
+    fun move(from: Int, to: Int) {
+        val list = _saved.value
+        if (from !in list.indices || to !in list.indices || from == to) return
+        _saved.value = list.toMutableList().apply { add(to, removeAt(from)) }
+        remember()
+    }
+
     fun delete(id: String) {
         _saved.value = _saved.value.filterNot { it.id == id }
         remember()

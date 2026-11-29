@@ -167,6 +167,26 @@ class BrowseModelTest {
         assertEquals(listOf("Good ones"), reopened.saved.value.map { it.name })
     }
 
+    @Test fun `moving a saved filter changes the order and is remembered`() = runTest {
+        val storage = MemoryPreferences()
+        val model = BrowseModel(backgroundScope, fixture.api, TitleType.Movie, storage, "k")
+        runCurrent()
+        model.save("A", DiscoverFilters(minScore = 5))
+        model.save("B", DiscoverFilters(minScore = 6))
+        model.save("C", DiscoverFilters(minScore = 7))
+        runCurrent()
+
+        model.move(2, 0)
+        model.move(1, 5)
+        model.move(1, 1)
+        runCurrent()
+
+        assertEquals(listOf("C", "A", "B"), model.saved.value.map { it.name })
+        val reopened = BrowseModel(backgroundScope, fixture.api, TitleType.Movie, storage, "k")
+        runCurrent()
+        assertEquals(listOf("C", "A", "B"), reopened.saved.value.map { it.name })
+    }
+
     @Test fun `separate keys keep each tab and account apart`() = runTest {
         val storage = MemoryPreferences()
         val movies = BrowseModel(backgroundScope, fixture.api, TitleType.Movie, storage, "a.movie")

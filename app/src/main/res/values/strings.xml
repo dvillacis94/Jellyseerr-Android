@@ -205,6 +205,9 @@
     <string name="filters_confirm">Save</string>
     <string name="filters_rename">Rename</string>
     <string name="filters_delete">Delete</string>
+    <string name="filters_reorder">Reorder</string>
+    <string name="filters_move_up">Move up</string>
+    <string name="filters_move_down">Move down</string>
     <string name="filters_sort">Sort by</string>
     <string name="filters_from">From</string>
     <string name="filters_to">To</string>

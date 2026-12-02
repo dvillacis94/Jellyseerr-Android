@@ -150,7 +150,7 @@
         <item quantity="one">%1$d of %2$d season left</item>
         <item quantity="other">%1$d of %2$d seasons left</item>
     </plurals>
-    <string name="detail_part_of">Part of %1$s</string>
+    <string name="detail_part_of_label">Part of</string>
     <string name="detail_a_collection">a collection</string>
     <string name="fact_status">Status</string>
     <string name="fact_release_date">Release date</string>

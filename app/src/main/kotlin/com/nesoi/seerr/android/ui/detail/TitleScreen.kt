@@ -1,6 +1,10 @@
 package com.nesoi.seerr.android.ui.detail
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.Surface
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,7 +39,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -237,13 +240,7 @@ private fun TitleContent(
             TitleIssuesSection(details, issues.rules, newReport, onOpenIssue)
             Overview(details.tagline, details.overview)
             (details as? MovieDetails)?.collection?.let { collection ->
-                OutlinedButton(onClick = { onOpenCollection(collection.id) }, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Filled.Collections, contentDescription = null)
-                    Text(
-                        stringResource(R.string.detail_part_of, collection.name ?: stringResource(R.string.detail_a_collection)),
-                        Modifier.padding(start = 8.dp),
-                    )
-                }
+                CollectionLink(collection.name ?: stringResource(R.string.detail_a_collection)) { onOpenCollection(collection.id) }
             }
             Facts(facts(details))
         }
@@ -407,3 +404,20 @@ private fun CastCard(member: CastMember) {
 }
 
 private const val MAX_CAST = 20
+
+/** Where a movie sits in a collection, as a tappable card that leads to it. */
+@Composable
+private fun CollectionLink(name: String, onClick: () -> Unit) {
+    Surface(onClick = onClick, shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(36.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f), CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Collections, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+            }
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Text(stringResource(R.string.detail_part_of_label), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
